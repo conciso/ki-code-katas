@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kleiderschrank-App</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/conciso/styles.css">
+<link rel="stylesheet" href="ds/conciso/colors_and_type.css">
+<link rel="stylesheet" href="ds/conciso/css/tokens.css">
+<link rel="stylesheet" href="ds/conciso/css/base.css">
+<link rel="stylesheet" href="ds/conciso/css/components.css">
+<link rel="stylesheet" href="ds/conciso/css/dark-mode.css">
+<link rel="stylesheet" href="ds/conciso/css/conciso-core.css">
+<link rel="stylesheet" href="ds/conciso/css/ai-compat.css">
+<script src="ds/conciso/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--co-ink)}a:hover{color:var(--co-800)}
+.row-btn{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:var(--s3);padding:var(--s3);background:var(--bg-surface);border-radius:var(--r-lg);box-shadow:var(--e1);cursor:pointer;min-height:64px;transition:box-shadow var(--m-fast)}
+.row-btn:hover{box-shadow:var(--e2)}
+.row-btn:focus-visible,.typ-btn:focus-visible,.nav-btn:focus-visible,.icon-btn:focus-visible{box-shadow:var(--focus-ring)}
+.typ-btn{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:var(--s2);padding:var(--s4);border-radius:var(--r-lg);border:2px solid var(--n-100);background:var(--bg-surface);cursor:pointer}
+.typ-btn[aria-pressed="true"]{border-color:var(--co-700);background:var(--co-50)}
+.nav-btn{all:unset;box-sizing:border-box;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;cursor:pointer;font:var(--ty-label-sm);color:var(--tx-secondary)}
+.nav-btn[aria-current="page"]{color:var(--co-ink)}
+.icon-btn{all:unset;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-full);cursor:pointer;color:var(--tx-primary)}
+.icon-btn:hover{background:var(--bg-overlay)}
+.field{margin-bottom:0}
+#f-foto:focus-visible + label{box-shadow:var(--focus-ring)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--bg-page); color: var(--tx-primary); font: var(--ty-body-md); overflow: hidden">
+
+<sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: var(--s5); padding: var(--s10) var(--s5) var(--s5); overflow-y: auto">
+<div style="display: flex; flex-direction: column; gap: var(--s2)">
+<div class="t-co" style="font: var(--ty-label-xs); text-transform: uppercase; letter-spacing: .09em">Willkommen</div>
+<h1 style="margin: 0; font: var(--ty-display-sm)">Mein Kleiderschrank</h1>
+<p style="margin: 0; color: var(--tx-secondary)">Welcher Farbtyp bist Du? Danach zeigt Dir die App, was zu Dir passt.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--s3)">
+<sc-for list="{{ typen }}" as="t" hint-placeholder-count="4">
+<button class="typ-btn" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">
+<span style="font: var(--ty-title-sm)">{{ t.name }}</span>
+<span style="font: var(--ty-body-sm); color: var(--tx-secondary)">{{ t.merkmale }}</span>
+<span style="display: flex; gap: 6px" aria-hidden="true">
+<sc-for list="{{ t.swatches }}" as="s" hint-placeholder-count="5">
+<span style="width: 22px; height: 22px; border-radius: var(--r-full); border: 1px solid var(--n-200); background: {{ s.hex }}"></span>
+</sc-for>
+</span>
+</button>
+</sc-for>
+</div>
+<div style="margin-top: auto">
+<x-import component-from-global-scope="ConcisoDesignSystem_d7f309.Button" variant="filled" area="co" full-width="{{ yes }}" disabled="{{ noTyp }}" on-click="{{ start }}">Weiter zum Kleiderschrank</x-import>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showHeader }}" hint-placeholder-val="{{ false }}">
+<header style="display: flex; align-items: center; gap: var(--s2); min-height: 64px; padding: var(--s2) var(--s3); border-bottom: var(--bd)">
+<sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+<button class="icon-btn" aria-label="Zurück" onClick="{{ back }}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+</button>
+</sc-if>
+<h1 style="margin: 0; padding-left: var(--s2); font: var(--ty-headline-sm); flex: 1">{{ title }}</h1>
+<span class="badge badge-neu" style="margin-right: var(--s2)">Farbtyp {{ typ }}</span>
+</header>
+</sc-if>
+
+<sc-if value="{{ isSchrank }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s4) var(--s4) var(--s4); overflow-y: auto">
+<div style="display: flex; flex-wrap: wrap; gap: var(--s2)" role="group" aria-label="Nach Art filtern">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+<x-import component-from-global-scope="ConcisoDesignSystem_d7f309.Chip" area="co" pressed="{{ f.pressed }}" on-click="{{ f.pick }}">{{ f.name }}</x-import>
+</sc-for>
+</div>
+<p style="margin: 0; font: var(--ty-body-sm); color: var(--tx-secondary)">{{ countText }}</p>
+<div style="display: flex; flex-direction: column; gap: var(--s3)">
+<sc-for list="{{ visible }}" as="it" hint-placeholder-count="4">
+<button class="row-btn" onClick="{{ it.open }}">
+<sc-if value="{{ it.hasFoto }}" hint-placeholder-val="{{ false }}">
+<img src="{{ it.foto }}" alt="" style="flex: none; width: 44px; height: 44px; border-radius: var(--r-md); object-fit: cover">
+</sc-if>
+<sc-if value="{{ it.keinFoto }}" hint-placeholder-val="{{ true }}">
+<span style="flex: none; width: 44px; height: 44px; border-radius: var(--r-md); border: 1px solid var(--n-200); background: {{ it.hex }}" aria-hidden="true"></span>
+</sc-if>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font: var(--ty-name); color: var(--tx-primary)">{{ it.name }}</span>
+<span style="font: var(--ty-body-sm); color: var(--tx-secondary)">{{ it.art }} · {{ it.farbe }}</span>
+</span>
+<span class="{{ it.badgeClass }}">{{ it.badgeText }}</span>
+</button>
+</sc-for>
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: var(--s6) 0; text-align: center; color: var(--tx-secondary)">Hier ist noch nichts. Füge Dein erstes Kleidungsstück hinzu.</p>
+</sc-if>
+</div>
+</div>
+<div style="padding: var(--s3) var(--s4); border-top: var(--bd)">
+<x-import component-from-global-scope="ConcisoDesignSystem_d7f309.Button" variant="filled" area="co" full-width="{{ yes }}" on-click="{{ newItem }}">+ Kleidungsstück hinzufügen</x-import>
+</div>
+</sc-if>
+
+<sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s4); overflow-y: auto">
+<p style="margin: 0; font: var(--ty-body-sm); color: var(--tx-secondary)">Felder mit * sind Pflicht.</p>
+<div class="{{ cls.name }}">
+<label for="f-name">Name *</label>
+<input id="f-name" type="text" placeholder="z. B. Blaue Jeansjacke" value="{{ form.name }}" onChange="{{ onName }}">
+<sc-if value="{{ err.name }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: var(--s1); font: var(--ty-body-sm); color: var(--c-error)">Bitte gib einen Namen ein.</span></sc-if>
+</div>
+<div class="{{ cls.art }}">
+<label for="f-art">Art *</label>
+<select id="f-art" value="{{ form.art }}" onChange="{{ onArt }}">
+<option value="">Bitte wählen</option>
+<sc-for list="{{ arten }}" as="o" hint-placeholder-count="6"><option value="{{ o.name }}">{{ o.name }}</option></sc-for>
+</select>
+<sc-if value="{{ err.art }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: var(--s1); font: var(--ty-body-sm); color: var(--c-error)">Bitte wähle eine Art.</span></sc-if>
+</div>
+<div class="{{ cls.farbe }}">
+<label for="f-farbe">Farbe *</label>
+<select id="f-farbe" value="{{ form.farbe }}" onChange="{{ onFarbe }}">
+<option value="">Bitte wählen</option>
+<sc-for list="{{ farbOptionen }}" as="o" hint-placeholder-count="8"><option value="{{ o.name }}">{{ o.name }}</option></sc-for>
+</select>
+<sc-if value="{{ err.farbe }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: var(--s1); font: var(--ty-body-sm); color: var(--c-error)">Bitte wähle eine Farbe.</span></sc-if>
+</div>
+<div class="{{ cls.farbtyp }}">
+<label for="f-farbtyp">Farbtyp *</label>
+<select id="f-farbtyp" value="{{ form.farbtyp }}" onChange="{{ onFarbtyp }}">
+<option value="">Bitte wählen</option>
+<sc-for list="{{ typen }}" as="o" hint-placeholder-count="4"><option value="{{ o.name }}">{{ o.name }}</option></sc-for>
+</select>
+<sc-if value="{{ err.farbtyp }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: var(--s1); font: var(--ty-body-sm); color: var(--c-error)">Bitte wähle einen Farbtyp.</span></sc-if>
+</div>
+<div class="field">
+<label for="f-groesse">Größe</label>
+<input id="f-groesse" type="text" placeholder="z. B. M" value="{{ form.groesse }}" onChange="{{ onGroesse }}">
+</div>
+<div class="field">
+<label for="f-marke">Marke</label>
+<input id="f-marke" type="text" placeholder="z. B. Esprit" value="{{ form.marke }}" onChange="{{ onMarke }}">
+</div>
+<div class="field">
+<label for="f-material">Material</label>
+<input id="f-material" type="text" placeholder="z. B. Wolle" value="{{ form.material }}" onChange="{{ onMaterial }}">
+</div>
+<div class="field">
+<label for="f-jahreszeit">Jahreszeit</label>
+<select id="f-jahreszeit" value="{{ form.jahreszeit }}" onChange="{{ onJahreszeit }}">
+<option value="">Keine Angabe</option>
+<sc-for list="{{ jahreszeiten }}" as="o" hint-placeholder-count="4"><option value="{{ o.name }}">{{ o.name }}</option></sc-for>
+</select>
+</div>
+<div class="field">
+<label for="f-anlass">Anlass</label>
+<select id="f-anlass" value="{{ form.anlass }}" onChange="{{ onAnlass }}">
+<option value="">Keine Angabe</option>
+<sc-for list="{{ anlaesse }}" as="o" hint-placeholder-count="4"><option value="{{ o.name }}">{{ o.name }}</option></sc-for>
+</select>
+</div>
+<div class="field">
+<label for="f-liebling">Lieblingsstück</label>
+<select id="f-liebling" value="{{ form.liebling }}" onChange="{{ onLiebling }}">
+<sc-for list="{{ jaNein }}" as="o" hint-placeholder-count="2"><option value="{{ o.name }}">{{ o.name }}</option></sc-for>
+</select>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s4); border-top: var(--bd)">
+<x-import component-from-global-scope="ConcisoDesignSystem_d7f309.Button" variant="filled" area="co" full-width="{{ yes }}" on-click="{{ save }}">Speichern</x-import>
+<x-import component-from-global-scope="ConcisoDesignSystem_d7f309.Button" variant="text" area="co" full-width="{{ yes }}" on-click="{{ back }}">Abbrechen</x-import>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: var(--s5); padding: var(--s5) var(--s4); overflow-y: auto">
+<sc-if value="{{ sel.hasFoto }}" hint-placeholder-val="{{ false }}">
+<img src="{{ sel.foto }}" alt="Foto von {{ sel.name }}" style="width: 100%; height: 200px; border-radius: var(--r-lg); object-fit: cover">
+</sc-if>
+<sc-if value="{{ sel.keinFoto }}" hint-placeholder-val="{{ true }}">
+<div style="width: 100%; height: 160px; border-radius: var(--r-lg); border: 1px solid var(--n-200); background: {{ sel.hex }}" aria-hidden="true"></div>
+</sc-if>
+<div>
+<input id="f-foto" type="file" accept="image/*" class="sr-only" onChange="{{ onFoto }}">
+<label for="f-foto" class="btn btn-tonal btn-co btn-sm">{{ sel.fotoLabel }}</label>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--s2)">
+<h2 style="margin: 0; font: var(--ty-headline-md)">{{ sel.name }}</h2>
+<span class="{{ sel.badgeClass }}" style="width: fit-content">{{ sel.badgeText }}</span>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s4)">
+<div><dt style="font: var(--ty-label-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--tx-secondary)">Art</dt><dd style="margin: 0">{{ sel.art }}</dd></div>
+<div><dt style="font: var(--ty-label-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--tx-secondary)">Farbe</dt><dd style="margin: 0">{{ sel.farbe }}</dd></div>
+<div><dt style="font: var(--ty-label-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--tx-secondary)">Farbtyp</dt><dd style="margin: 0">{{ sel.farbtyp }}</dd></div>
+<div><dt style="font: var(--ty-label-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--tx-secondary)">Größe</dt><dd style="margin: 0">{{ sel.groesseText }}</dd></div>
+<div><dt style="font: var(--ty-label-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--tx-secondary)">Marke</dt><dd style="margin: 0">{{ sel.markeText }}</dd></div>
+<div><dt style="font: var(--ty-label-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--tx-secondary)">Material</dt><dd style="margin: 0">{{ sel.materialText }}</dd></div>
+<div><dt style="font: var(--ty-label-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--tx-secondary)">Jahreszeit</dt><dd style="margin: 0">{{ sel.jahreszeitText }}</dd></div>
+<div><dt style="font: var(--ty-label-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--tx-secondary)">Anlass</dt><dd style="margin: 0">{{ sel.anlassText }}</dd></div>
+<div><dt style="font: var(--ty-label-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--tx-secondary)">Lieblingsstück</dt><dd style="margin: 0">{{ sel.lieblingText }}</dd></div>
+</dl>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s4); border-top: var(--bd)">
+<x-import component-from-global-scope="ConcisoDesignSystem_d7f309.Button" variant="outlined" area="co" full-width="{{ yes }}" on-click="{{ edit }}">Ändern</x-import>
+<x-import component-from-global-scope="ConcisoDesignSystem_d7f309.Button" variant="text" area="err" full-width="{{ yes }}" on-click="{{ remove }}">Entfernen</x-import>
+</div>
+</sc-if>
+
+<sc-if value="{{ isFarben }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: var(--s6); padding: var(--s5) var(--s4); overflow-y: auto">
+<p style="margin: 0; color: var(--tx-secondary)">{{ merkmale }}</p>
+<section style="display: flex; flex-direction: column; gap: var(--s3)">
+<h2 style="margin: 0; font: var(--ty-title-sm)">Passt zu Dir</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3)">
+<sc-for list="{{ passend }}" as="c" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: var(--s1)">
+<span style="height: 56px; border-radius: var(--r-md); border: 1px solid var(--n-200); background: {{ c.hex }}" aria-hidden="true"></span>
+<span style="font: var(--ty-body-sm)">{{ c.name }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: var(--s3)">
+<h2 style="margin: 0; font: var(--ty-title-sm)">Eher nicht</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3)">
+<sc-for list="{{ unpassend }}" as="c" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: var(--s1)">
+<span style="height: 56px; border-radius: var(--r-md); border: 1px solid var(--n-200); background: {{ c.hex }}" aria-hidden="true"></span>
+<span style="font: var(--ty-body-sm); color: var(--tx-secondary)">{{ c.name }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<x-import component-from-global-scope="ConcisoDesignSystem_d7f309.Button" variant="text" area="co" on-click="{{ restart }}">Farbtyp ändern</x-import>
+</div>
+</sc-if>
+
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ false }}">
+<nav style="display: flex; border-top: var(--bd); background: var(--bg-surface)" aria-label="Hauptnavigation">
+<button class="nav-btn" aria-current="{{ navSchrank }}" onClick="{{ goSchrank }}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .7-2 1.6V10"/><path d="M12 10l-9 6.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5z"/></svg>
+Kleiderschrank
+</button>
+<button class="nav-btn" aria-current="{{ navFarben }}" onClick="{{ goFarben }}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21c-1.5 0-2-1-2-2s1-2 2-2h2"/></svg>
+Meine Farben
+</button>
+</nav>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const PALETTEN = {
+  'Frühling': { merkmale: 'Warm, hell und klar.', farben: [['Apricot','#FBCEB1'],['Lachs','#FA8072'],['Koralle','#FF7F50'],['Goldgelb','#FFC72C'],['Hellgrün','#8CD45A'],['Türkis','#30C5C0']] },
+  'Sommer': { merkmale: 'Kühl, hell und gedämpft.', farben: [['Rosé','#E8B4B8'],['Altrosa','#C08081'],['Flieder','#C8A2C8'],['Taubenblau','#7A93AC'],['Mint','#A8DCC4'],['Hellgrau','#C8CCD0']] },
+  'Herbst': { merkmale: 'Warm, dunkel und gedämpft.', farben: [['Rostrot','#A0401E'],['Terrakotta','#C8643C'],['Senfgelb','#D4A017'],['Olivgrün','#708238'],['Camel','#C19A6B'],['Beige','#E3D5B8']] },
+  'Winter': { merkmale: 'Kühl, klar und kräftig mit starkem Kontrast.', farben: [['Schwarz','#141414'],['Reinweiß','#FFFFFF'],['Marineblau','#1B2A4A'],['Königsblau','#1F3FBF'],['Smaragdgrün','#00875A'],['Rubinrot','#9B111E'],['Fuchsia','#D1157E'],['Violett','#5B2C8F'],['Eisblau','#CDE8F6']] }
+};
+const GEGENTEIL = { 'Frühling': 'Sommer', 'Sommer': 'Herbst', 'Herbst': 'Winter', 'Winter': 'Herbst' };
+const TYPEN = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
+const ARTEN = ['Oberteil', 'Hose', 'Kleid', 'Jacke', 'Schuhe', 'Accessoire'];
+const EXTRA = [['Orange','#F28C28'],['Pink','#E75480']];
+const JAHRESZEITEN = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
+const ANLAESSE = ['Alltag', 'Arbeit', 'Sport', 'Feier'];
+const HEX = {};
+TYPEN.forEach(t => PALETTEN[t].farben.forEach(([n, h]) => { HEX[n] = h; }));
+EXTRA.forEach(([n, h]) => { HEX[n] = h; });
+const LEER = { name: '', art: '', farbe: '', farbtyp: '', groesse: '', marke: '', material: '', jahreszeit: '', anlass: '', liebling: 'nein', foto: '' };
+
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = {
+      screen: 'start', typ: null, filter: 'Alle', selId: null, editId: null, from: 'schrank',
+      form: Object.assign({}, LEER), err: {}, nextId: 6,
+      items: [
+        { id: 1, name: 'Schwarzer Pullover', art: 'Oberteil', farbe: 'Schwarz', farbtyp: 'Winter', groesse: 'M', marke: 'Esprit' },
+        { id: 2, name: 'Grünes Kleid', art: 'Kleid', farbe: 'Smaragdgrün', farbtyp: 'Winter', groesse: '38', marke: '' },
+        { id: 3, name: 'Blaue Jeansjacke', art: 'Jacke', farbe: 'Marineblau', farbtyp: 'Winter', groesse: 'M', marke: "Levi's" },
+        { id: 4, name: 'Beige Hose', art: 'Hose', farbe: 'Beige', farbtyp: 'Herbst', groesse: '32/34', marke: '' },
+        { id: 5, name: 'Orange Bluse', art: 'Oberteil', farbe: 'Orange', farbtyp: 'Frühling', groesse: 'S', marke: '' }
+      ]
+    };
+  }
+  decorate(it) {
+    const passt = it.farbtyp === this.state.typ;
+    return Object.assign({}, it, {
+      hex: HEX[it.farbe] || '#CCCCCC',
+      badgeClass: passt ? 'badge badge-ok' : 'badge badge-neu',
+      badgeText: passt ? 'Passt zu Dir' : 'Passt nicht',
+      groesseText: it.groesse || 'Keine Angabe',
+      markeText: it.marke || 'Keine Angabe',
+      materialText: it.material || 'Keine Angabe',
+      jahreszeitText: it.jahreszeit || 'Keine Angabe',
+      anlassText: it.anlass || 'Keine Angabe',
+      lieblingText: it.liebling === 'ja' ? 'ja' : 'nein',
+      hasFoto: !!it.foto, keinFoto: !it.foto,
+      fotoLabel: it.foto ? 'Foto ersetzen' : 'Foto hinzufügen'
+    });
+  }
+  setField(key) {
+    return (e) => {
+      const form = Object.assign({}, this.state.form, { [key]: e.target.value });
+      const err = Object.assign({}, this.state.err, { [key]: false });
+      this.setState({ form, err });
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const go = (screen) => () => this.setState({ screen });
+    const typen = TYPEN.map(name => ({
+      name, merkmale: PALETTEN[name].merkmale,
+      pressed: s.typ === name ? 'true' : 'false',
+      swatches: PALETTEN[name].farben.slice(0, 5).map(([n, hex]) => ({ hex })),
+      pick: () => this.setState({ typ: name })
+    }));
+    const filters = ['Alle'].concat(ARTEN).map(name => ({ name, pressed: s.filter === name, pick: () => this.setState({ filter: name }) }));
+    const visible = s.items.filter(it => s.filter === 'Alle' || it.art === s.filter).map(it => Object.assign(this.decorate(it), {
+      open: () => this.setState({ screen: 'detail', selId: it.id })
+    }));
+    const passendCount = visible.filter(it => it.farbtyp === s.typ).length;
+    const selRaw = s.items.find(it => it.id === s.selId);
+    const sel = selRaw ? this.decorate(selRaw) : this.decorate(Object.assign({ id: 0 }, LEER));
+    const pal = PALETTEN[s.typ || 'Winter'];
+    const gegen = PALETTEN[GEGENTEIL[s.typ || 'Winter']];
+    const toC = ([name, hex]) => ({ name, hex });
+    const titles = { schrank: 'Kleiderschrank', form: s.editId ? 'Kleidungsstück ändern' : 'Neues Kleidungsstück', detail: 'Kleidungsstück', farben: 'Meine Farben' };
+    const cls = {}; ['name', 'art', 'farbe', 'farbtyp'].forEach(k => { cls[k] = s.err[k] ? 'field has-error' : 'field'; });
+    const farbOptionen = Object.keys(HEX).sort((a, b) => a.localeCompare(b, 'de')).map(name => ({ name }));
+    return {
+      yes: true,
+      isStart: s.screen === 'start', isSchrank: s.screen === 'schrank', isForm: s.screen === 'form',
+      isDetail: s.screen === 'detail', isFarben: s.screen === 'farben',
+      showHeader: s.screen !== 'start', showBack: s.screen === 'form' || s.screen === 'detail',
+      showNav: s.screen === 'schrank' || s.screen === 'farben',
+      navSchrank: s.screen === 'schrank' ? 'page' : 'false', navFarben: s.screen === 'farben' ? 'page' : 'false',
+      title: titles[s.screen] || '', typ: s.typ || '',
+      typen, noTyp: !s.typ, filters, visible, isEmpty: visible.length === 0,
+      countText: visible.length + (visible.length === 1 ? ' Kleidungsstück' : ' Kleidungsstücke') + ', davon ' + passendCount + ' passend zu Dir',
+      sel, merkmale: 'Farbtyp ' + (s.typ || '') + ': ' + pal.merkmale,
+      passend: pal.farben.map(toC), unpassend: gegen.farben.map(toC),
+      arten: ARTEN.map(name => ({ name })), farbOptionen,
+      form: s.form, err: s.err, cls,
+      onName: this.setField('name'), onArt: this.setField('art'), onFarbe: this.setField('farbe'),
+      onFarbtyp: this.setField('farbtyp'), onGroesse: this.setField('groesse'), onMarke: this.setField('marke'),
+      onMaterial: this.setField('material'), onJahreszeit: this.setField('jahreszeit'),
+      onAnlass: this.setField('anlass'), onLiebling: this.setField('liebling'),
+      jahreszeiten: JAHRESZEITEN.map(name => ({ name })), anlaesse: ANLAESSE.map(name => ({ name })),
+      jaNein: [{ name: 'nein' }, { name: 'ja' }],
+      onFoto: (e) => {
+        const datei = e && e.target && e.target.files && e.target.files[0];
+        if (!datei || !s.selId) return;
+        const foto = URL.createObjectURL(datei);
+        this.setState({ items: s.items.map(it => it.id === s.selId ? Object.assign({}, it, { foto }) : it) });
+      },
+      start: () => { if (s.typ) this.setState({ screen: 'schrank' }); },
+      restart: go('start'), goSchrank: go('schrank'), goFarben: go('farben'),
+      back: () => this.setState({ screen: s.screen === 'form' && s.editId ? 'detail' : 'schrank', err: {} }),
+      newItem: () => this.setState({ screen: 'form', editId: null, form: Object.assign({}, LEER), err: {} }),
+      edit: () => this.setState({ screen: 'form', editId: s.selId, form: Object.assign({}, LEER, selRaw), err: {} }),
+      remove: () => this.setState({ screen: 'schrank', items: s.items.filter(it => it.id !== s.selId), selId: null }),
+      save: () => {
+        const f = s.form, err = {};
+        ['name', 'art', 'farbe', 'farbtyp'].forEach(k => { if (!String(f[k] || '').trim()) err[k] = true; });
+        if (Object.keys(err).length) { this.setState({ err }); return; }
+        if (s.editId) {
+          this.setState({ screen: 'detail', items: s.items.map(it => it.id === s.editId ? Object.assign({}, it, f, { id: it.id }) : it), err: {} });
+        } else {
+          this.setState({ screen: 'schrank', filter: 'Alle', items: s.items.concat([Object.assign({}, f, { id: s.nextId })]), nextId: s.nextId + 1, err: {} });
+        }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
